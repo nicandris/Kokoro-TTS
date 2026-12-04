@@ -194,5 +194,8 @@ def test_entity_is_named_after_its_entry_on_a_per_entry_device():
     assert entity.name == "Kokoro TTS (kitchen)"
     assert isinstance(_entity().name, str) and _entity().name
     info = entity._attr_device_info
-    assert info["identifiers"] == {("kokoro_tts", "entry-9")}
-    assert info["name"] == "Kokoro TTS (kitchen)"
+    # HA 2026.12 made DeviceInfo a dataclass and deprecated item access;
+    # older HA (and the stubbed suite) still hands back a dict.
+    get = info.get if isinstance(info, dict) else lambda key: getattr(info, key)
+    assert get("identifiers") == {("kokoro_tts", "entry-9")}
+    assert get("name") == "Kokoro TTS (kitchen)"
