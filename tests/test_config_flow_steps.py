@@ -440,6 +440,20 @@ async def test_reauth_saves_the_new_key_through_update_reload_and_abort(_connect
     assert flow.updated == {"data_updates": {CONF_API_KEY: "new-key"}}
 
 
+async def test_reauth_shows_server_errors_on_a_field_the_form_has(monkeypatch):
+    # Regression: "cannot connect" was keyed to base_url, which this form does
+    # not have, so it came back with no message at all.
+    async def _down(session, base_url, api_key):
+        return {CONF_BASE_URL: "cannot_connect"}, []
+
+    monkeypatch.setattr(cf, "async_fetch_models", _down)
+    entry = _reconfig_entry()
+    flow = _ReconfigureFlow(entry)
+    await flow.async_step_reauth(dict(entry.data))
+    result = await flow.async_step_reauth_confirm({CONF_API_KEY: "k"})
+    assert result["errors"] == {"base": "cannot_connect"}
+
+
 async def test_setup_asks_the_server_for_models_once(monkeypatch):
     # Regression: the connection test and discovery each hit /v1/models.
     calls = []

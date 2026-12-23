@@ -2,6 +2,11 @@
 
 Newest changes first. This integration is a fork of [beecho01/Kokoro-TTS](https://github.com/beecho01/Kokoro-TTS) (baseline **2026.05.23**).
 
+## 2026.12.23 — Reauth error message
+
+- Fixed: when the server could not be reached while re-authenticating, the dialog came
+  back without any error message.
+
 ## 2026.10.21 — Review fixes
 
 Fixed:

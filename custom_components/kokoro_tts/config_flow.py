@@ -533,6 +533,9 @@ class KokoroConfigFlow(_VoiceStepsMixin, config_entries.ConfigFlow, domain=DOMAI
             errors = await self._async_check_server(
                 self._base_info[CONF_BASE_URL], api_key
             )
+            # This form has no URL field to hang a server error on.
+            if CONF_BASE_URL in errors:
+                errors = {"base": errors[CONF_BASE_URL]}
             if not errors:
                 return self.async_update_reload_and_abort(
                     self._get_reauth_entry(), data_updates={CONF_API_KEY: api_key}
